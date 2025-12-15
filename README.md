@@ -1,27 +1,30 @@
-l sistema funciona como un "puente" o *Gateway*:
-1.  **Consumo de Servicios:** Se conecta a un servidor GraphQL externo (en `localhost:4000`) mediante peticiones HTTP `POST`.
-2.  **Persistencia Volátil:** Los datos obtenidos se almacenan en un arreglo en memoria local para realizar pruebas rápidas sin base de datos física.
-3.  **Gestión Híbrida:**
-    * **Sincronización:** Endpoint dedicado (`/fetch`) para traer y normalizar datos desde GraphQL.
-    * **CRUD Local:** Operaciones REST completas (GET, POST, PUT, DELETE) para administrar la información traída.
+¡Este proyecto implementa una solución de tipo Gateway o puente de integración. Su función principal es consumir datos desde un servidor GraphQL externo y exponerlos a través de una API REST convencional, permitiendo una gestión híbrida de la información.
 
-##  Arquitectura y Tecnologías
+Funcionamiento del Sistema
+El sistema opera bajo una lógica de "Middleware de Consumo", actuando como intermediario entre el cliente y la fuente de datos original:
 
-* **Backend:** Node.js + Express.
-* **Patrón de Diseño:** MVC (Modelo - Vista - Controlador) para separar la lógica de negocio de las rutas.
-* **Comunicación:** Uso nativo de `fetch` para realizar *queries* al servidor GraphQL.
-* **Identificadores:** Generación de `localId` mediante `crypto.randomUUID()` para gestionar los registros localmente.
+1.  Puente de Servicios: Se conecta mediante peticiones HTTP (`POST`) a un servidor GraphQL activo en `localhost:4000`.
+2.  Persistencia Volátil: Los datos recuperados no se guardan en una base de datos física, sino en estructuras de memoria local (arrays) para permitir prototipado rápido y manipulación temporal
+   
+    Sincronización: A través del endpoint `/fetch`, el sistema "tira" (pull) los datos desde GraphQL y los normaliza localmente.
+    CRUD Local: Una vez los datos están en memoria, se pueden administrar con verbos REST estándar (GET, POST, PUT, DELETE).
 
-##  Endpoints de la API
 
-La ruta base es `/api/graphql`.
+El proyecto sigue una estructura modular para garantizar la escalabilidad:
 
-| Método | Endpoint | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/fetch` | **Clave:** Ejecuta la *query* `getAllUsers` al servidor GraphQL y llena la memoria local. |
-| `GET` | `/` | Obtiene todos los elementos almacenados localmente (`findAll`). |
-| `GET` | `/:id` | Busca un elemento por su ID local (`findById`). |
-| `POST` | `/` | Agrega un nuevo elemento al arreglo en memoria (`addItem`). |
-| `PUT` | `/:id` | Actualiza un elemento existente (`updateItem`). |
-| `DELETE`| `/:id` | Elimina un elemento del arreglo local (`deleteItem`). |
+Patrón de Diseño: MVC (Modelo-Vista-Controlador), asegurando la separación entre la lógica de consumo/negocio y el enrutamiento.
+Cliente HTTP: Implementación nativa de `fetch` para la ejecución de *queries* al servidor GraphQL.
+Identidad: Generación de identificadores únicos (`localId`) mediante la librería nativa `crypto.randomUUID()`.
 
+Endpoints de la API
+
+Todas las rutas se encuentran bajo el prefijo: `/api/graphql`
+
+| Método | Endpoint | Acción | Descripción Técnica |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/fetch` | **Sincronizar** | **Punto de Entrada:** Ejecuta la query `getAllUsers` contra el servidor GraphQL y puebla la memoria local. |
+| `GET` | `/` | **Listar** | Retorna todos los elementos almacenados actualmente en memoria (`findAll`). |
+| `GET` | `/:id` | **Buscar** | Recupera un elemento específico por su ID local (`findById`). |
+| `POST` | `/` | **Crear** | Inserta un nuevo objeto en el arreglo en memoria (`addItem`). |
+| `PUT` | `/:id` | **Editar** | Actualiza los campos de un elemento existente (`updateItem`). |
+| `DELETE`| `/:id` | **Eliminar** | Remueve un elemento del arreglo local (`deleteItem`). |
